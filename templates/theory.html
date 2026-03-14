@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div style="margin-bottom: 40px;">
+    <h2 class="results-title mb-3">
+        <i class="fas fa-book me-2" style="color: #0066FF;"></i>Theory & Fundamentals
+    </h2>
+    <p style="color: #a8b5c8; font-size: 14px; max-width: 600px;">
+        Understanding the principles behind gas absorption analysis using the McCabe-Thiele method
+    </p>
+</div>
+
+<!-- INTRODUCTION SECTION -->
+<div class="card mb-5 border-0">
+    <div class="card-header bg-transparent border-bottom border-info">
+        <h5 class="mb-0">
+            <i class="fas fa-wave-square me-2" style="color: #FF6B6B;"></i>Gas Absorption Overview
+        </h5>
+    </div>
+    <div class="card-body">
+        <p style="color: #a8b5c8; line-height: 1.8;">
+            Gas absorption is a key unit operation in chemical engineering where a soluble component is transferred from a gas phase to a liquid phase. It's used extensively in industrial processes including:
+        </p>
+        <ul style="color: #a8b5c8; line-height: 2;">
+            <li><strong style="color: var(--text-primary);">Pollution Control:</strong> Removing harmful gases from exhaust streams</li>
+            <li><strong style="color: var(--text-primary);">Chemical Processing:</strong> Producing acids, bases, and other chemicals</li>
+            <li><strong style="color: var(--text-primary);">Natural Gas Processing:</strong> Removing sulphur compounds and CO₂</li>
+            <li><strong style="color: var(--text-primary);">Food & Beverage:</strong> Carbonation processes</li>
+        </ul>
+    </div>
+</div>
+
+<!-- FUNDAMENTAL EQUATIONS -->
+<div class="card mb-5 border-0">
+    <div class="card-header bg-transparent border-bottom border-info">
+        <h5 class="mb-0">
+            <i class="fas fa-flask-vial me-2" style="color: #FF6B6B;"></i>Fundamental Relationships
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <!-- Equilibrium Relation -->
+            <div class="col-lg-6 mb-4">
+                <div style="background: rgba(0, 102, 255, 0.05); padding: 20px; border-radius: 8px; border-left: 3px solid var(--primary-color);">
+                    <h6 style="color: var(--secondary-color); margin-bottom: 16px; text-transform: uppercase; font-size: 12px;">
+                        Equilibrium Relation
+                    </h6>
+                    <div style="background: var(--card-bg); padding: 16px; border-radius: 6px; font-family: 'Courier New', monospace; font-size: 18px; color: var(--primary-color); text-align: center; margin-bottom: 12px;">
+                        Y* = m·X
+                    </div>
+                    <p style="color: #a8b5c8; font-size: 14px; margin-bottom: 0;">
+                        <strong style="color: var(--text-primary);">Where:</strong><br>
+                        <span style="color: var(--secondary-color);">Y*</span> = Mole fraction of solute in gas at equilibrium<br>
+                        <span style="color: var(--secondary-color);">X</span> = Mole fraction of solute in liquid<br>
+                        <span style="color: var(--secondary-color);">m</span> = Equilibrium line slope
+                    </p>
+                </div>
+            </div>
+
+            <!-- Absorption Factor -->
+            <div class="col-lg-6 mb-4">
+                <div style="background: rgba(0, 217, 255, 0.05); padding: 20px; border-radius: 8px; border-left: 3px solid var(--secondary-color);">
+                    <h6 style="color: var(--secondary-color); margin-bottom: 16px; text-transform: uppercase; font-size: 12px;">
+                        Absorption Factor
+                    </h6>
+                    <div style="background: var(--card-bg); padding: 16px; border-radius: 6px; font-family: 'Courier New', monospace; font-size: 18px; color: var(--secondary-color); text-align: center; margin-bottom: 12px;">
+                        A = L' / (m·G')
+                    </div>
+                    <p style="color: #a8b5c8; font-size: 14px; margin-bottom: 0;">
+                        <strong style="color: var(--text-primary);">Where:</strong><br>
+                        <span style="color: var(--secondary-color);">A</span> = Absorption factor<br>
+                        <span style="color: var(--secondary-color);">L'</span> = Liquid molar flow rate<br>
+                        <span style="color: var(--secondary-color);">G'</span> = Gas molar flow rate
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Operating Line Equation -->
+        <div class="mb-4">
+            <div style="background: rgba(16, 185, 129, 0.05); padding: 20px; border-radius: 8px; border-left: 3px solid var(--success-color);">
+                <h6 style="color: var(--secondary-color); margin-bottom: 16px; text-transform: uppercase; font-size: 12px;">
+                    Operating Line Equation
+                </h6>
+                <div style="background: var(--card-bg); padding: 16px; border-radius: 6px; font-family: 'Courier New', monospace; font-size: 16px; color: var(--success-color); text-align: center; margin-bottom: 12px;">
+                    Y = (L'/G')·X + (Y₀ - L'·X₀/G')
+                </div>
+                <p style="color: #a8b5c8; font-size: 14px; margin-bottom: 0;">
+                    <strong style="color: var(--text-primary);">Where:</strong><br>
+                    <span style="color: var(--secondary-color);">Y₀</span> = Initial gas composition<br>
+                    <span style="color: var(--secondary-color);">X₀</span> = Initial liquid composition<br>
+                    The operating line represents the material balance for the absorber
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- McCabe-Thiele METHOD -->
+<div class="card mb-5 border-0">
+    <div class="card-header bg-transparent border-bottom border-info">
+        <h5 class="mb-0">
+            <i class="fas fa-chart-scatter me-2" style="color: #FF6B6B;"></i>McCabe-Thiele Graphical Method
+        </h5>
+    </div>
+    <div class="card-body">
+        <p style="color: #a8b5c8; line-height: 1.8; margin-bottom: 20px;">
+            The McCabe-Thiele method is a graphical technique used to determine the number of theoretical stages required for a given separation in gas absorption or distillation operations.
+        </p>
+
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div style="background: rgba(0, 102, 255, 0.1); padding: 20px; border-radius: 8px;">
+                    <h6 style="color: var(--text-primary); margin-bottom: 16px;">
+                        <i class="fas fa-list-ol me-2" style="color: var(--primary-color);"></i>Step-by-Step Procedures
+                    </h6>
+                    <ol style="color: #a8b5c8; padding-left: 20px; font-size: 14px; line-height: 2;">
+                        <li>Plot the equilibrium line (Y* vs X)</li>
+                        <li>Plot the operating line (Y vs X)</li>
+                        <li>Start from the inlet point on the operating line</li>
+                        <li>Draw horizontal step to equilibrium curve</li>
+                        <li>Draw vertical step to operating line (stage 1)</li>
+                        <li>Repeat until outlet composition is reached</li>
+                        <li>Count the number of vertical segments = stages</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="col-lg-6 mb-4">
+                <div style="background: rgba(16, 185, 129, 0.1); padding: 20px; border-radius: 8px;">
+                    <h6 style="color: var(--text-primary); margin-bottom: 16px;">
+                        <i class="fas fa-check-circle me-2" style="color: var(--success-color);"></i>Key Assumptions
+                    </h6>
+                    <ul style="color: #a8b5c8; padding-left: 20px; font-size: 14px; line-height: 2;">
+                        <li>Constant molar flow rates</li>
+                        <li>No heat effects (isothermal)</li>
+                        <li>Equilibrium is reached at each stage</li>
+                        <li>Linear equilibrium relationship</li>
+                        <li>Negligible axial mixing in stages</li>
+                        <li>Ideal gas and liquid behavior</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ABSORPTION MODES -->
+<div class="card mb-5 border-0">
+    <div class="card-header bg-transparent border-bottom border-info">
+        <h5 class="mb-0">
+            <i class="fas fa-project-diagram me-2" style="color: #FF6B6B;"></i>Absorption Column Configurations
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <!-- Counter-Current -->
+            <div class="col-lg-4 mb-4">
+                <div style="background: rgba(0, 102, 255, 0.08); padding: 20px; border-radius: 8px; border: 1px solid rgba(0, 102, 255, 0.3);">
+                    <h6 style="color: var(--primary-color); margin-bottom: 8px;">
+                        <i class="fas fa-arrow-up-down me-2"></i>Counter-Current
+                    </h6>
+                    <p style="color: #a8b5c8; font-size: 13px; line-height: 1.6; margin-bottom: 12px;">
+                        Gas enters at bottom, liquid enters at top. Flow in opposite directions.
+                    </p>
+                    <div style="background: var(--card-bg); padding: 12px; border-radius: 6px; border-left: 3px solid var(--primary-color);">
+                        <span style="color: var(--secondary-color); font-weight: 600; font-size: 12px;">ADVANTAGES:</span>
+                        <ul style="color: #a8b5c8; font-size: 12px; padding-left: 16px; margin-bottom: 0;">
+                            <li>Most efficient</li>
+                            <li>Smallest number of stages</li>
+                            <li>Most commonly used</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Co-Current -->
+            <div class="col-lg-4 mb-4">
+                <div style="background: rgba(255, 107, 107, 0.08); padding: 20px; border-radius: 8px; border: 1px solid rgba(255, 107, 107, 0.3);">
+                    <h6 style="color: var(--accent-color); margin-bottom: 8px;">
+                        <i class="fas fa-arrow-down me-2"></i>Co-Current
+                    </h6>
+                    <p style="color: #a8b5c8; font-size: 13px; line-height: 1.6; margin-bottom: 12px;">
+                        Both gas and liquid enter at top, flow in same direction downward.
+                    </p>
+                    <div style="background: var(--card-bg); padding: 12px; border-radius: 6px; border-left: 3px solid var(--accent-color);">
+                        <span style="color: var(--secondary-color); font-weight: 600; font-size: 12px;">DRAWBACKS:</span>
+                        <ul style="color: #a8b5c8; font-size: 12px; padding-left: 16px; margin-bottom: 0;">
+                            <li>Least efficient</li>
+                            <li>More stages needed</li>
+                            <li>Better for dilute gases</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cross-Flow -->
+            <div class="col-lg-4 mb-4">
+                <div style="background: rgba(245, 158, 11, 0.08); padding: 20px; border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.3);">
+                    <h6 style="color: var(--warning-color); margin-bottom: 8px;">
+                        <i class="fas fa-arrows-alt-v me-2"></i>Cross-Flow
+                    </h6>
+                    <p style="color: #a8b5c8; font-size: 13px; line-height: 1.6; margin-bottom: 12px;">
+                        Gas enters at bottom, liquid flows perpendicular direction at each stage.
+                    </p>
+                    <div style="background: var(--card-bg); padding: 12px; border-radius: 6px; border-left: 3px solid var(--warning-color);">
+                        <span style="color: var(--secondary-color); font-weight: 600; font-size: 12px;">CHARACTERISTICS:</span>
+                        <ul style="color: #a8b5c8; font-size: 12px; padding-left: 16px; margin-bottom: 0;">
+                            <li>Intermediate efficiency</li>
+                            <li>Flexible configuration</li>
+                            <li>Practical for dust removal</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- IMPORTANT PARAMETERS -->
+<div class="card border-0">
+    <div class="card-header bg-transparent border-bottom border-info">
+        <h5 class="mb-0">
+            <i class="fas fa-sliders-h me-2" style="color: #FF6B6B;"></i>Important Parameters Guide
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div style="background: rgba(0, 102, 255, 0.05); padding: 16px; border-radius: 8px; margin-bottom: 12px;">
+                    <h6 style="color: var(--secondary-color); margin-bottom: 12px; font-size: 12px; text-transform: uppercase;">
+                        Absorption Factor (A)
+                    </h6>
+                    <p style="color: #a8b5c8; margin-bottom: 8px;">
+                        <strong style="color: var(--text-primary);">A > 1:</strong> Absorption is difficult, more stages needed
+                    </p>
+                    <p style="color: #a8b5c8; margin-bottom: 8px;">
+                        <strong style="color: var(--text-primary);">A = 1:</strong> Common reference point
+                    </p>
+                    <p style="color: #a8b5c8; margin-bottom: 0;">
+                        <strong style="color: var(--text-primary);">A < 1:</strong> Absorption is enhanced, fewer stages
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-6 mb-4">
+                <div style="background: rgba(16, 185, 129, 0.05); padding: 16px; border-radius: 8px; margin-bottom: 12px;">
+                    <h6 style="color: var(--secondary-color); margin-bottom: 12px; font-size: 12px; text-transform: uppercase;">
+                        L'/G' Ratio
+                    </h6>
+                    <p style="color: #a8b5c8; margin-bottom: 8px;">
+                        <strong style="color: var(--text-primary);">Higher L'/G':</strong> More liquid improving absorption
+                    </p>
+                    <p style="color: #a8b5c8; margin-bottom: 8px;">
+                        <strong style="color: var(--text-primary);">Lower L'/G':</strong> Less liquid, may require more stages
+                    </p>
+                    <p style="color: #a8b5c8; margin-bottom: 0;">
+                        <strong style="color: var(--text-primary);">Optimal range:</strong> 1.5 to 2.0 times minimum
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

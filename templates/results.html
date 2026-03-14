@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="results-header mb-5">
+    <div>
+        <h2 class="results-title">
+            <i class="fas fa-chart-line me-2" style="color: #0066FF;"></i>Calculation Results
+        </h2>
+        <p style="color: #a8b5c8; font-size: 14px; margin-top: 8px;">
+            McCabe-Thiele analysis for {{ mode | capitalize }} flow absorption
+        </p>
+    </div>
+    
+    <div class="results-actions">
+        <a href="{{ url_for('download_report', y0=y0, ytarget=ytarget, G=G, L=L, m=m, mode=mode, stages=stages, ratio=ratio) }}"
+           class="btn btn-primary">
+            <i class="fas fa-file-pdf me-2"></i>PDF Report
+        </a>
+        <button class="btn btn-info" onclick="downloadCSV()">
+            <i class="fas fa-file-csv me-2"></i>CSV Data
+        </button>
+        <button class="btn btn-success" onclick="downloadPNG()">
+            <i class="fas fa-image me-2"></i>Export Graph
+        </button>
+    </div>
+</div>
+
+<!-- KEY METRICS SECTION -->
+<div class="metric-grid mb-5">
+    <div class="stat-card">
+        <div class="stat-label">
+            <i class="fas fa-layer-group me-2" style="color: #0066FF;"></i>Theoretical Stages
+        </div>
+        <div class="stat-value">{{ stages }}</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-label">
+            <i class="fas fa-droplet me-2" style="color: #00D9FF;"></i>Flow Ratio (L'/G')
+        </div>
+        <div class="stat-value">{{ "%.3f"|format(ratio) }}</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-label">
+            <i class="fas fa-exit me-2" style="color: #00D9FF;"></i>Inlet Composition
+        </div>
+        <div class="stat-value">{{ "%.4f"|format(y0) }}</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-label">
+            <i class="fas fa-sign-in-alt me-2" style="color: #10b981;"></i>Target Outlet
+        </div>
+        <div class="stat-value">{{ "%.4f"|format(ytarget) }}</div>
+    </div>
+</div>
+
+<!-- MCCABE THIELE GRAPH -->
+<div class="graph-container mb-5">
+    <div class="graph-title">
+        <i class="fas fa-chart-scatter"></i>McCabe-Thiele Diagram
+    </div>
+    <div style="background: rgba(0, 102, 255, 0.05); border-radius: 8px; padding: 16px;">
+        <div id="graph" style="height: 550px;"></div>
+    </div>
+    <small style="color: #a8b5c8; display: block; margin-top: 12px;">
+        <i class="fas fa-info-circle me-1"></i>
+        Interactive diagram showing equilibrium line, operating line, and stage construction
+    </small>
+</div>
+
+<!-- SENSITIVITY ANALYSIS SECTION -->
+<div class="card mb-5 border-0">
+    <div class="card-header bg-transparent border-bottom border-info">
+        <h5 class="mb-0">
+            <i class="fas fa-sliders-h me-2" style="color: #FF6B6B;"></i>Sensitivity Analysis
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="mb-4">
+            <label for="lgRatio" class="form-label">
+                L'/G' Ratio
+                <button type="button" class="btn btn-sm btn-link p-0 ms-2" data-bs-toggle="tooltip" 
+                        title="Adjust the flow ratio to see how it affects the number of required stages">
+                    <i class="fas fa-circle-info" style="color: #00D9FF;"></i>
+                </button>
+            </label>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <input id="lgRatio" type="range" class="form-range" 
+                       min="0.1" max="5" step="0.01" value="{{ ratio }}"
+                       oninput="onRatioChange(this.value)"
+                       style="flex: 1;">
+                <div style="display: flex; align-items: center; gap: 8px; min-width: 120px;">
+                    <span style="color: var(--text-secondary); font-size: 12px;">Current:</span>
+                    <span id="currentRatio" style="font-size: 18px; font-weight: 700; color: var(--primary-color);">
+                        {{ "%.3f"|format(ratio) }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <div style="background: rgba(0, 102, 255, 0.05); border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+            <div id="sensitivityGraph" style="height: 420px;"></div>
+        </div>
+        
+        <div style="background: rgba(0, 102, 255, 0.1); border-left: 3px solid var(--primary-color); padding: 16px; border-radius: 4px;">
+            <strong style="color: var(--secondary-color);">Estimated Stages at Current Ratio:</strong>
+            <span id="dynamicStageCount" style="color: var(--primary-color); font-size: 18px; font-weight: 700; margin-left: 8px;">
+                {{ stages }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- STEP BY STEP CALCULATION -->
+{% if show_steps and stage_details %}
+<div class="card mb-5 border-0">
+    <div class="card-header bg-transparent border-bottom border-info">
+        <h5 class="mb-0">
+            <i class="fas fa-list-ol me-2" style="color: #FF6B6B;"></i>Step-by-Step Calculation
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="list-group list-group-flush">
+            {% for step in stage_details %}
+            <div class="list-group-item bg-transparent border-bottom border-secondary py-3">
+                <div style="display: flex; align-items: start; gap: 16px;">
+                    <div style="background: rgba(0, 102, 255, 0.2); color: var(--primary-color); 
+                                width: 36px; height: 36px; border-radius: 50%; 
+                                display: flex; align-items: center; justify-content: center; 
+                                font-weight: 700; flex-shrink: 0;">
+                        {{ step.stage }}
+                    </div>
+                    <div>
+                        <h6 style="margin: 0; color: var(--text-primary);">
+                            Stage {{ step.stage }}
+                        </h6>
+                        {% if step.comment %}
+                        <p style="margin: 4px 0 0 0; color: var(--text-secondary); font-size: 14px;">
+                            {{ step.comment }}
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- STAGE DATA TABLE -->
+<div class="card border-0">
+    <div class="card-header bg-transparent border-bottom border-info">
+        <h5 class="mb-0">
+            <i class="fas fa-table me-2" style="color: #FF6B6B;"></i>Stage Coordinates
+        </h5>
+    </div>
+    <div class="card-body">
+        <div style="overflow-x: auto;">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th style="color: var(--secondary-color); text-transform: uppercase; font-size: 12px; font-weight: 600;">
+                            Point
+                        </th>
+                        <th style="color: var(--secondary-color); text-transform: uppercase; font-size: 12px; font-weight: 600;">
+                            X (Liquid)
+                        </th>
+                        <th style="color: var(--secondary-color); text-transform: uppercase; font-size: 12px; font-weight: 600;">
+                            Y (Gas)
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in table %}
+                    <tr style="transition: all 0.2s ease;">
+                        <td style="font-weight: 600; color: var(--primary-color);">{{ row[0] }}</td>
+                        <td>{{ "%.5f"|format(row[1]) }}</td>
+                        <td>{{ "%.5f"|format(row[2]) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPTS -->
+<script>
+// Parse Plotly data safely
+var graphs = JSON.parse('{{ graphJSON | safe }}');
+var sensitivity = JSON.parse('{{ stage_sens_JSON | safe }}');
+
+// ============= MAIN GRAPH =============
+Plotly.newPlot(
+    "graph",
+    graphs.data,
+    graphs.layout,
+    { responsive: true, displayModeBar: true }
+);
+
+// ============= SENSITIVITY GRAPH =============
+Plotly.newPlot(
+    "sensitivityGraph",
+    sensitivity.data,
+    sensitivity.layout,
+    { responsive: true, displayModeBar: true }
+);
+
+// ============= L/G SLIDER INTERACTION =============
+function onRatioChange(newR) {
+    document.getElementById("currentRatio").textContent = parseFloat(newR).toFixed(3);
+
+    let y0val = {{ y0 | tojson }};
+    let ytargetval = {{ ytarget | tojson }};
+    let mval = {{ m | tojson }};
+
+    let stages = 0;
+    let y = ytargetval;
+
+    while (y < y0val && stages < 500) {
+        let x_op = (y - y0val) / newR;
+        x_op = Math.max(0, x_op);
+        let y_next = mval * x_op;
+
+        if (y_next <= y) break;
+
+        y = y_next;
+        stages++;
+    }
+
+    document.getElementById("dynamicStageCount").textContent = stages;
+}
+
+// ============= CSV EXPORT =============
+function downloadCSV() {
+    let csv = "point,x,y\n";
+
+    {% for row in table %}
+    csv += "{{ row[0] }},{{ '%.5f'|format(row[1]) }},{{ '%.5f'|format(row[2]) }}\n";
+    {% endfor %}
+
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "mccabe_thiele_data.csv";
+    a.click();
+
+    window.URL.revokeObjectURL(url);
+}
+
+// ============= PNG EXPORT =============
+function downloadPNG() {
+    Plotly.toImage(
+        document.getElementById("graph"),
+        { format: "png", width: 1200, height: 700 }
+    ).then(function(dataUrl) {
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = "mccabe_thiele_diagram.png";
+        a.click();
+    });
+}
+</script>
+
+{% endblock %}
