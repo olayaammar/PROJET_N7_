@@ -1,117 +1,235 @@
 import numpy as np
+import math
+import os
 
 
-def solve_absorption(y0, G, L, m, ytarget, mode="cross", max_stages=50):
+def solve_absorption(y0, x0, G, L, m, ytarget, mode="cross"): 
 
-    y0 = float(np.clip(y0, 1e-6, 0.999999))
-    ytarget = float(np.clip(ytarget, 1e-6, 0.999999))
-
-    m = float(max(m, 1e-6))
-    G = float(max(G, 1e-6))
-    L = float(max(L, 1e-6))
+    # validation
+    if not (0 <= x0 < 1):
+        raise ValueError("x0 must be in [0, 1)")
+    if not (0 <= y0 < 1):
+        raise ValueError("y0 must be in [0, 1)")
+    if not (0 <= ytarget < 1):
+        raise ValueError("ytarget must be in [0, 1)")
+    if ytarget >= y0:
+        raise ValueError("ytarget must be less than y0 for absorption")
+    if G <= 0 or L <= 0:
+        raise ValueError("G and L must be positive")
+    if m <= 0:
+        raise ValueError("m must be positive")
 
     ratio = L / G
 
-    # ---------- equilibrium line ----------
-    x_limit = max(y0/m, ytarget/m) * 1.2
+    # convert to molar ratios
+    Y0 = y0 / (1 - y0)
+    Ytarget = ytarget / (1 - ytarget)
 
-    eq_x = np.linspace(0, x_limit, 200)
-    eq_y = m * eq_x
+    # equilibrium line
+    X_eq = np.linspace(0, 0.2, 200)
+    Y_eq = m * X_eq
 
-    # ---------- operating line ----------
-    op_x = np.linspace(0, x_limit, 200)
-
-    if mode == "counter":
-        op_y = ratio * op_x + ytarget
-
-    elif mode == "co":
-        op_y = ratio * op_x + y0
-
+    # for cross-flow, use the standard stage reduction formula
+    if mode == "cross":
+        A = L / (m * G)
+        if A <= 0:
+            raise ValueError("A (L/(m*G)) must be positive for cross-flow")
+        n_stages = math.ceil(math.log(Y0 / Ytarget) / math.log(1 + A))
     else:
-        op_y = ratio * op_x + y0
+        n_stages = None
 
-    # ---------- stage computation ----------
-    stair_x = []
-    stair_y = []
+    # operating line
+    X_op = np.linspace(0, 0.2, 200)
+    if mode == "counter":
+        Y_op = ratio * X_op + Ytarget
+    elif mode == "co":
+        Y_op = ratio * X_op + Y0
+    elif mode == "cross":
+        # for cross-flow, each stage has parallel lines with same slope but changing intercept
+        Y_op = Y0 - ratio * X_op
+    else:
+        Y_op = ratio * X_op + Ytarget
+
+    # stage stepping
+    stair_x = [x0]
+    stair_y = [Y0]
 
     stage_details = []
 
-    stage = 0
+    Y = Y0
+    stages = 0
+    max_stages = 100
 
-    # convert mole fraction → molar ratio
-    Y = y0/(1-y0)
-    Ytarget = ytarget/(1-ytarget)
+    # compute stage steps according to mode
+    if mode == "cross":
+        A = L / (m * G)
+        Y = Y0
+        stages = 0
 
-    stair_x.append(0)
-    stair_y.append(Y)
+        while Y > Ytarget and stages < max_stages:
+            Y_next = Y / (1 + A)
+            if Y_next < Ytarget:
+                Y_next = Ytarget
 
-    # absorption factor
-    A = L/(m*G)
+            X = Y_next / m
 
-    while Y > Ytarget and stage < max_stages:
+            stair_x.append(X)
+            stair_y.append(Y_next)
 
-        if mode == "cross":
+            stages += 1
+            stage_details.append({
+                "stage": stages,
+                "X": X,
+                "Y": Y_next,
+                "comment": f"Cross-flow step: Y={Y:.5f} -> {Y_next:.5f}, X={X:.5f}"
+            })
 
-            # correct cross-flow relation
-            Y_next = Y/(1 + A)
-            X_next = Y_next/m
+            Y = Y_next
 
-        elif mode == "co":
+        if n_stages is not None:
+            stages = n_stages
+    else:
+        while Y > Ytarget and stages < max_stages:
 
-            Y_next = Y - (L/G)*(Y/m)
-            X_next = Y_next/m
+            # horizontal step to equilibrium
+            X = Y / m
 
-        else:  # counter-current
+            stair_x.append(X)
+            stair_y.append(Y)
 
-            X_next = Y/m
-            Y_next = ratio*X_next + ytarget
+            # vertical step to operating line
+            if mode == "co":
+                Y_next = ratio * X + Y0
+            else:
+                Y_next = ratio * X + Ytarget
 
-        stair_x.append(X_next)
-        stair_y.append(Y_next)
+            if Y_next < Ytarget:
+                Y_next = Ytarget
 
-        stage += 1
+            stair_x.append(X)
+            stair_y.append(Y_next)
 
-        stage_details.append({
-            "stage": stage,
-            "X": X_next,
-            "Y": Y_next
-        })
+            stages += 1
 
-        Y = Y_next
+            stage_details.append({
+                "stage": stages,
+                "X": X,
+                "Y": Y_next,
+                "comment": f"From equilibrium X={X:.5f} to operating line Y={Y_next:.5f}"
+            })
+
+            Y = Y_next
 
     return (
-        eq_x.tolist(),
-        eq_y.tolist(),
-        op_x.tolist(),
-        op_y.tolist(),
+        X_eq,
+        Y_eq,
+        X_op,
+        Y_op,
         stair_x,
         stair_y,
-        stage,
+        stages,
         stage_details,
         ratio
     )
 
 
-# ---------- sensitivity analysis ----------
+# -------------------------------
+# Sensitivity analysis
+# -------------------------------
 
-def sensitivity_analysis(y0, ytarget, m, ratios=None, mode="cross"):
+def sensitivity_analysis(y0, ytarget, m, mode="cross"):
 
-    if ratios is None:
-        ratios = np.linspace(0.1, 5.0, 80)
+    if not (0 <= y0 < 1):
+        raise ValueError("y0 must be in [0, 1)")
+    if not (0 <= ytarget < 1):
+        raise ValueError("ytarget must be in [0, 1)")
+    if ytarget >= y0:
+        raise ValueError("ytarget must be less than y0 for absorption")
+    if m <= 0:
+        raise ValueError("m must be positive")
 
-    stage_counts = []
+    ratio_range = np.linspace(0.2, 5, 60)
+    stage_curve = []
 
-    for r in ratios:
+    Y0 = y0 / (1 - y0)
+    Ytarget = ytarget / (1 - ytarget)
 
-        _, _, _, _, _, _, nstages, _, _ = solve_absorption(
-            y0=y0,
-            G=1,
-            L=r,
-            m=m,
-            ytarget=ytarget,
-            mode=mode
-        )
+    for ratio in ratio_range:
 
-        stage_counts.append(int(nstages))
+        Y = Y0
+        stages = 0
 
-    return ratios.tolist(), stage_counts
+        while Y > Ytarget and stages < 200:
+
+            X = Y / m
+            if mode == "cross":
+                Y_next = Y - ratio * X
+            elif mode == "co":
+                Y_next = ratio * X + Y0
+            else:
+                Y_next = ratio * X + Ytarget
+
+            # clamp to target (avoid negative or below-target values)
+            if Y_next < Ytarget:
+                Y_next = Ytarget
+
+            Y = Y_next
+            stages += 1
+            if Y <= Ytarget:
+                break
+
+        stage_curve.append(stages)
+
+    return ratio_range, stage_curve
+
+
+def plot_mccabe(G, L, m, y0, N, stage_details, output_path="static/mccabe.png"):
+    import matplotlib.pyplot as plt
+
+    # Courbe d’équilibre
+    X_eq = [i / 100 for i in range(101)]
+    Y_eq = [m * x for x in X_eq]
+
+    plt.figure(figsize=(7, 7))
+    plt.plot(X_eq, Y_eq, label="Équilibre Y*=mX", color="blue")
+
+    # Droite opératoire (pente -L/G), chaque segment par étage
+    slope = -L / G
+    for i in range(min(N, len(stage_details))):
+        Xi = stage_details[i]["X"]
+        Yi_prev = stage_details[i - 1]["Y"] if i > 0 else y0 / (1 - y0)
+        X_line = [0, Xi]
+        Y_line = [Yi_prev, Yi_prev + slope * Xi]
+        plt.plot(X_line, Y_line, color="green", linestyle="--", label="Droite opératoire" if i == 0 else "")
+
+    # Escaliers rouges (horizontal jusqu'à l'équilibre, puis vertical)
+    Y = y0 / (1 - y0)
+    for i in range(min(N, len(stage_details))):
+        Xi = stage_details[i]["X"]
+        Yi = stage_details[i]["Y"]
+
+        X_eq_point = Y / m
+        plt.plot([X_eq_point, Xi], [Y, Y], color="red")
+        plt.plot([Xi, Xi], [Y, Yi], color="red")
+
+        Y = Yi
+
+    plt.xlabel("X (liquide)")
+    plt.ylabel("Y (gaz)")
+    plt.title("Diagramme McCabe-Thiele")
+    plt.legend()
+    plt.grid(True)
+
+    # Ajustement dynamique des axes
+    max_stage_x = max([stage["X"] for stage in stage_details], default=0)
+    max_stage_y = max([stage["Y"] for stage in stage_details], default=y0 / (1 - y0))
+
+    x_max = max(0.05, max_stage_x * 1.2, 0.2)
+    y_max = max(0.05, max_stage_y * 1.2, y0 / (1 - y0))
+
+    plt.xlim(0, x_max)
+    plt.ylim(0, y_max)
+
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    plt.savefig(output_path)
+    plt.close()

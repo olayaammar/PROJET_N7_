@@ -15,6 +15,11 @@
 </div>
 
 <!-- FORM SECTION -->
+{% if error_message %}
+<div class="alert alert-danger" role="alert">
+    <i class="fas fa-exclamation-circle me-2"></i>{{ error_message }}
+</div>
+{% endif %}
 <form method="POST" id="absorptionForm" class="form-section" novalidate>
     
     <!-- INPUT PARAMETERS SECTION -->
@@ -36,6 +41,24 @@
                 </label>
                 <div class="input-group">
                     <input type="number" class="form-control" id="y0" name="y0" value="0.06" 
+                           step="0.001" min="0" max="1" required>
+                    <span class="input-group-text">fraction</span>
+                </div>
+                <small class="form-text text-muted">Expected range: 0.001 - 1.0</small>
+            </div>
+
+            <!-- x0 - Liquid inlet fraction -->
+            <div class="col-lg-6 mb-4">
+                <label for="x0" class="form-label">
+                    x₀ - Liquid Inlet Mole Fraction
+                    <span style="color: #0066FF; font-weight: bold;">*</span>
+                    <button type="button" class="btn btn-sm btn-link p-0 ms-2" data-bs-toggle="tooltip" 
+                            title="Initial mole fraction of solute in the inlet liquid stream. Range: 0 to 1">
+                        <i class="fas fa-circle-info" style="color: #00D9FF;"></i>
+                    </button>
+                </label>
+                <div class="input-group">
+                    <input type="number" class="form-control" id="x0" name="x0" value="0.0" 
                            step="0.001" min="0" max="1" required>
                     <span class="input-group-text">fraction</span>
                 </div>
@@ -201,6 +224,7 @@ document.getElementById('absorptionForm').addEventListener('submit', function(e)
     
     // Get form values
     const y0 = parseFloat(document.getElementById('y0').value);
+    const x0 = parseFloat(document.getElementById('x0').value);
     const ytarget = parseFloat(document.getElementById('ytarget').value);
     const G = parseFloat(document.getElementById('G').value);
     const L = parseFloat(document.getElementById('L').value);
@@ -214,6 +238,9 @@ document.getElementById('absorptionForm').addEventListener('submit', function(e)
     }
     if (isNaN(ytarget) || ytarget < 0 || ytarget > 1) {
         errors.push('y_target must be between 0 and 1');
+    }
+    if (isNaN(x0) || x0 < 0 || x0 > 1) {
+        errors.push('x₀ must be between 0 and 1');
     }
     if (ytarget >= y0) {
         errors.push('y_target must be less than y₀');
